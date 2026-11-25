@@ -1,0 +1,12 @@
+WRN 2026-11-18T15:15:12.220 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/jV9Wo0/nvim.60224.0
+WRN 2026-11-18T15:19:57.125 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/GGiqMh/nvim.63781.0
+WRN 2026-11-18T15:27:06.495 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/cT6lYc/nvim.70487.0
+WRN 2026-11-18T15:28:46.464 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/pr5jhB/nvim.71756.0
+WRN 2026-11-18T15:28:54.190 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/DZZSHE/nvim.71816.0
+WRN 2026-11-18T15:29:07.412 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/gkppjL/nvim.71931.0
+WRN 2026-11-18T15:29:11.314 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/iuXiNg/nvim.71970.0
+WRN 2026-11-18T15:34:30.591 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/PQLFnZ/nvim.75718.0
+WRN 2026-11-18T16:36:40.465 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/Qvky9B/nvim.21671.0
+WRN 2026-11-18T20:12:50.192 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/f1CHOP/nvim.13201.0
+WRN 2026-11-18T20:26:20.354 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/yt9cHa/kevinvim.23660.0
+WRN 2026-11-18T20:26:20.365 c/nvim.99779.0 server_start:197: Failed to start server: operation not permitted: /var/folders/_v/7l5g30dd0392bf33s3_169x00000gn/T/nvim.kevinhonningsvag/Da2NnB/nvim.23653.0
