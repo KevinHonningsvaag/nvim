@@ -126,7 +126,7 @@ function M.open(root, focus)
       api.nvim_set_current_win(forms[kind])
       return
     end
-    forms[kind] = require('github_create_form').open(root, kind, function(number)
+    forms[kind] = require('github.create_form').open(root, kind, function(number)
       if api.nvim_buf_is_valid(buf) and vim.b[buf].github_kind == kind then load(kind, number) end
     end)
   end, { buffer = buf, desc = 'Create issue or pull request' })

@@ -90,7 +90,7 @@ function M.github(focus)
   hide('github')
   hide('git')
   tree.execute({ action = 'close', source = 'filesystem', position = 'left' })
-  vim.t.left_panel_github = require('github_panel').open(root, focus)
+  vim.t.left_panel_github = require('github.panel').open(root, focus)
   vim.t.left_panel_view = 'github'
 end
 

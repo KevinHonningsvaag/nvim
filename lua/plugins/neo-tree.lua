@@ -16,7 +16,7 @@ require('neo-tree').setup({
     },
   },
 })
-local panel = require('left_panel')
+local panel = require('ui.left_panel')
 vim.keymap.set('n', '<leader>e', function() panel.files() end, { desc = 'Focus files' })
 vim.keymap.set('n', '<leader>gg', function() panel.git(true) end, { desc = 'Focus LazyGit panel' })
 vim.keymap.set('n', '<leader>l', panel.toggle, { desc = 'Toggle left panel' })

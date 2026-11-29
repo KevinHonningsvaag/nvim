@@ -1,0 +1,9 @@
+-- Tastatursnarveier
+vim.keymap.set('n', '<leader>w', '<cmd>write<cr>', { desc = 'Save file' })
+vim.keymap.set('n', '<leader>q', '<cmd>quit<cr>', { desc = 'Close window' })
+
+local terminal = require('ui.bottom_terminal')
+vim.keymap.set('n', '<leader>tt', terminal.open, { desc = 'Open shell' })
+vim.keymap.set('n', '<leader>tr', terminal.run_file, { desc = 'Run current file' })
+vim.keymap.set('n', '<leader>tut', function() terminal.run_uv('pytest') end, { desc = 'uv run pytest' })
+vim.keymap.set('n', '<leader>tub', function() terminal.run_uv('basedpyright') end, { desc = 'uv run basedpyright' })
