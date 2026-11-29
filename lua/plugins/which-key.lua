@@ -6,11 +6,11 @@ require('which-key').setup({
     border = 'rounded',
   },
   spec = {
+    { '<leader>t', group = 'Terminal' },
+    { '<leader>tu', group = 'uv' },
     { '<leader>b', group = 'Buffers' },
     { '<leader>r', group = 'REPL (iron.nvim)' },
     { '<leader>g', group = 'Git' },
-    { '<leader>gh', group = 'GitHub' },
-    { '<leader>e', group = 'Fileexplorer' },
     { '<leader>h', desc = 'Fileexplorer at (~)' },
     { '<leader>w', desc = 'Save file' },
     { '<leader>q', desc = 'Close window' },

@@ -31,7 +31,6 @@ vim.pack.add({
   'https://github.com/windwp/nvim-autopairs',
   -- Iron: kjør kode i REPL fra editoren
   'https://github.com/Vigemus/iron.nvim',
-  { src = 'https://github.com/KevinHonningsvaag/uv.nvim', version = '2/feature/pytest' },
   -- Jupyter-notebooks (.ipynb)
   { src = 'https://github.com/sheng-tse/jupynvim', version = vim.version.range('*') },
   -- Which-key: popup med forslag når du trykker space (leader)
@@ -49,7 +48,5 @@ require('plugins.lualine')
 require('plugins.lsp')
 require('plugins.completion')
 require('plugins.jupynvim')
-require('plugins.iron')
 require('plugins.which-key')
 require('plugins.snacks')
-require('plugins.uv')

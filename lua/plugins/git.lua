@@ -8,7 +8,4 @@ vim.keymap.set('n', '<leader>gb', '<cmd>Gitsigns blame_line<cr>', { desc = 'Git 
 -- gh.nvim krever GitHub CLI (gh) og at du er logget inn med gh auth login
 require('litee.lib').setup()
 require('litee.gh').setup()
-vim.keymap.set('n', '<leader>gho', '<cmd>GHOpenPR<cr>', { desc = 'Open pr' })
-vim.keymap.set('n', '<leader>ghd', '<cmd>GHPRDetails<cr>', { desc = 'Pull request-details' })
-vim.keymap.set('n', '<leader>ghp', '<cmd>LTPanel<cr>', { desc = 'Show/hide GitHub-panel' })
-vim.keymap.set('n', '<leader>ghi', '<cmd>GHPreviewIssue<cr>', { desc = 'Show issue' })
+vim.keymap.set('n', '<leader>gh', function() require('left_panel').github(true) end, { desc = 'Open GitHub panel' })

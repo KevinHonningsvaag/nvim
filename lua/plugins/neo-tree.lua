@@ -1,6 +1,8 @@
 -- Neo-tree
 require('neo-tree').setup({
+  sources = { 'filesystem' },
   window = {
+    position = 'left',
     mappings = {
       -- g på en mappe: bytt arbeidsdirectory (cd) til den mappen,
       -- og sett neo-tree roten til samme sted
@@ -14,8 +16,8 @@ require('neo-tree').setup({
     },
   },
 })
-vim.keymap.set('n', '<leader>e', '<cmd>Neotree toggle<cr>', { desc = 'File explorer' })
--- space h: filutforsker i hjemmemappen (~ = /Users/kevinhonningsvag)
-vim.keymap.set('n', '<leader>h', function()
-  require('neo-tree.command').execute({ toggle = true, dir = vim.fn.expand('~') })
-end, { desc = 'Fileexplorer at (~)' })
+local panel = require('left_panel')
+vim.keymap.set('n', '<leader>e', function() panel.files() end, { desc = 'Focus files' })
+vim.keymap.set('n', '<leader>gg', function() panel.git(true) end, { desc = 'Focus LazyGit panel' })
+vim.keymap.set('n', '<leader>l', panel.toggle, { desc = 'Toggle left panel' })
+vim.keymap.set('n', '<leader>h', function() panel.files(vim.fn.expand('~')) end, { desc = 'Files in home directory' })
