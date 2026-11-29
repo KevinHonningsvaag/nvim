@@ -20,8 +20,8 @@ require('snacks').setup({
     preset = {
       header = table.concat(header, '\n'),
       keys = {
-        { icon = ' ', key = 'e', desc = 'Filutforsker', action = ':Neotree toggle' },
-        { icon = ' ', key = 'h', desc = 'Hjemmemappe (~)', action = ":lua require('neo-tree.command').execute({ toggle = true, dir = vim.fn.expand('~') })" },
+        { icon = ' ', key = 'e', desc = 'Filutforsker', action = function() require('left_panel').files() end },
+        { icon = ' ', key = 'h', desc = 'Hjemmemappe (~)', action = function() require('left_panel').files(vim.fn.expand('~')) end },
         { icon = ' ', key = 'n', desc = 'Ny fil', action = ':enew' },
         { icon = ' ', key = 'q', desc = 'Avslutt', action = ':qa' },
       },

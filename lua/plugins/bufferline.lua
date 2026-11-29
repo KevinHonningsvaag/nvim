@@ -4,7 +4,7 @@ require('bufferline').setup({
     always_show_bufferline = false,
     close_command = close_buffer,
     right_mouse_command = close_buffer,
-    offsets = { { filetype = 'neo-tree', text = 'Neo-tree', text_align = 'left' } },
+    offsets = { { filetype = 'neo-tree', text = 'Files', text_align = 'left' } },
   },
 })
 vim.keymap.set('n', 'H', '<cmd>BufferLineCyclePrev<cr>', { desc = 'left buffer' })

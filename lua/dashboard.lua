@@ -39,7 +39,7 @@ function M.setup(tree)
 			vim.wo.cursorline = false
 
 			local shortcuts = {
-				{ icon = "", label = "File explorer", key = "e", action = "<cmd>Neotree toggle<cr>" },
+				{ icon = "", label = "File explorer", key = "e", action = function() require('left_panel').files() end },
 				{ icon = "", label = "New file", key = "n", action = "<cmd>enew<cr>" },
 				{
 					icon = "",
