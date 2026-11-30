@@ -40,6 +40,7 @@ function M.setup(tree)
 
 			local shortcuts = {
 				{ icon = "", label = "File explorer", key = "e", action = function() require('ui.left_panel').files() end },
+				{ icon = "\u{f002}", label = "Search", key = "s", action = function() require('ui.search').open('files') end },
 				{ icon = "", label = "New file", key = "n", action = "<cmd>enew<cr>" },
 				{
 					icon = "",

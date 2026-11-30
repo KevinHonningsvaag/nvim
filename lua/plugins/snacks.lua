@@ -22,6 +22,7 @@ require('snacks').setup({
       keys = {
         { icon = ' ', key = 'e', desc = 'Filutforsker', action = function() require('ui.left_panel').files() end },
         { icon = ' ', key = 'h', desc = 'Hjemmemappe (~)', action = function() require('ui.left_panel').files(vim.fn.expand('~')) end },
+        { icon = '\u{f002} ', key = 's', desc = 'Søk', action = function() require('ui.search').open('files') end },
         { icon = ' ', key = 'n', desc = 'Ny fil', action = ':enew' },
         { icon = ' ', key = 'q', desc = 'Avslutt', action = ':qa' },
       },

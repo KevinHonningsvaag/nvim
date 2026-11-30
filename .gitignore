@@ -41,3 +41,6 @@ luac.out
 
 .DS_store
 *.log
+
+# Rust build output (Neovim builds into ~/.cache/nvim/kevinvim-rust)
+rust/target/

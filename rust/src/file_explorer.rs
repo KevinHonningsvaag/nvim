@@ -1,11 +1,11 @@
-// One type byte and the original filename per NUL-delimited entry.
-use std::env;
+use std::ffi::OsStr;
 use std::fs;
-use std::io::{self, Write};
+use std::io;
 use std::os::unix::ffi::OsStrExt;
 
-fn main() -> io::Result<()> {
-    let directory = env::args_os().nth(1).ok_or(io::ErrorKind::InvalidInput)?;
+/// One type byte ('d' or 'f') and the original filename per NUL-terminated entry,
+/// directories first, then by name.
+pub fn list_dir(directory: &OsStr) -> io::Result<Vec<u8>> {
     let mut entries = Vec::new();
     for entry in fs::read_dir(directory)? {
         let entry = entry?;
@@ -14,11 +14,11 @@ fn main() -> io::Result<()> {
         entries.push((!directory, entry.file_name()));
     }
     entries.sort_unstable();
-    let mut out = io::BufWriter::new(io::stdout().lock());
+    let mut out = Vec::new();
     for (file, name) in entries {
-        out.write_all(if file { b"f" } else { b"d" })?;
-        out.write_all(name.as_bytes())?;
-        out.write_all(&[0])?;
+        out.push(if file { b'f' } else { b'd' });
+        out.extend_from_slice(name.as_bytes());
+        out.push(0);
     }
-    out.flush()
+    Ok(out)
 }
