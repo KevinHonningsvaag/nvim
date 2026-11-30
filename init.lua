@@ -1,5 +1,6 @@
 require('core.options')
 require('core.keymaps')
 require('plugins')
+require('ui.file_explorer').setup()
 require('github')
 require('languages.python')
