@@ -1,5 +1,5 @@
 local M = {}
-local tree = require('neo-tree.command')
+local explorer = require('ui.file_explorer')
 
 local function panel_window(view)
   local buf = vim.t['left_panel_' .. view]
@@ -11,11 +11,11 @@ local function hide(view)
   if win ~= -1 then vim.api.nvim_win_hide(win) end
 end
 
-function M.files(dir)
+function M.files(dir, focus)
   hide('git')
   hide('github')
   vim.t.left_panel_view = 'files'
-  tree.execute({ action = 'focus', source = 'filesystem', position = 'left', dir = dir })
+  explorer.open(dir, focus ~= false)
 end
 
 function M.git(focus)
@@ -35,7 +35,7 @@ function M.git(focus)
   end
 
   hide('github')
-  tree.execute({ action = 'close', source = 'filesystem', position = 'left' })
+  hide('files')
   local tab = vim.api.nvim_get_current_tabpage()
   local buf = vim.t.left_panel_git
   if buf and vim.api.nvim_buf_is_valid(buf) and vim.b[buf].git_root ~= root then
@@ -89,7 +89,7 @@ function M.github(focus)
   end
   hide('github')
   hide('git')
-  tree.execute({ action = 'close', source = 'filesystem', position = 'left' })
+  hide('files')
   vim.t.left_panel_github = require('github.panel').open(root, focus)
   vim.t.left_panel_view = 'github'
 end
@@ -99,7 +99,7 @@ function M.toggle()
   if view == 'git' or view == 'github' then
     if panel_window(view) == -1 then M[view](false) else hide(view) end
   else
-    tree.execute({ action = 'show', toggle = true, source = 'filesystem', position = 'left' })
+    if panel_window('files') == -1 then M.files(nil, false) else hide('files') end
   end
 end
 

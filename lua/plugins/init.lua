@@ -2,8 +2,6 @@
 -- Legg til flere plugins her etter hvert.
 vim.pack.add({
   'https://github.com/catppuccin/nvim',
-  -- Neo-tree (filutforsker) med avhengigheter
-  'https://github.com/nvim-neo-tree/neo-tree.nvim',
   'https://github.com/nvim-lua/plenary.nvim',
   'https://github.com/MunifTanjim/nui.nvim',
   'https://github.com/nvim-tree/nvim-web-devicons',
@@ -40,7 +38,6 @@ vim.pack.add({
 })
 
 require('plugins.theme')
-require('plugins.neo-tree')
 require('plugins.git')
 require('plugins.noice')
 require('plugins.bufferline')
