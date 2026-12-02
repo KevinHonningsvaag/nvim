@@ -11,6 +11,7 @@ require('which-key').setup({
     { '<leader>b', group = 'Buffers' },
     { '<leader>r', group = 'REPL (iron.nvim)' },
     { '<leader>g', group = 'Git' },
+    { '<leader>s', group = 'Search' },
     { '<leader>h', desc = 'Fileexplorer at (~)' },
     { '<leader>w', desc = 'Save file' },
     { '<leader>q', desc = 'Close window' },

@@ -13,3 +13,9 @@ vim.keymap.set('n', '<leader>e', function() panel.files() end, { desc = 'Focus f
 vim.keymap.set('n', '<leader>gg', function() panel.git(true) end, { desc = 'Focus LazyGit panel' })
 vim.keymap.set('n', '<leader>l', panel.toggle, { desc = 'Toggle left panel' })
 vim.keymap.set('n', '<leader>h', function() panel.files(vim.fn.expand('~')) end, { desc = 'Files in home directory' })
+
+-- Søk: <Tab> i søkevinduet bytter mellom modusene
+vim.keymap.set('n', '<leader>sf', function() require('ui.search').open('files') end, { desc = 'Search files' })
+vim.keymap.set('n', '<leader>sd', function() require('ui.search').open('dirs') end, { desc = 'Search directories' })
+vim.keymap.set('n', '<leader>sc', function() require('ui.search').open('content') end, { desc = 'Search file contents' })
+vim.keymap.set('n', '<leader>si', function() require('ui.search').open_in_file() end, { desc = 'Search in current file' })

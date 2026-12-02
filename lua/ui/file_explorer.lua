@@ -1,25 +1,7 @@
 local M = {}
 local api = vim.api
 local icon_namespace = api.nvim_create_namespace('FileExplorerIcons')
-local source = vim.fs.joinpath(vim.fn.stdpath('config'), 'rust/file_explorer.rs')
-local binary
-
-local function reader()
-  if binary then return binary end
-  -- A source-specific cache keeps existing Neovim sessions usable across upgrades.
-  local hash = vim.fn.sha256(table.concat(vim.fn.readfile(source), '\n'))
-  local cache = vim.fs.joinpath(vim.fn.stdpath('cache'), 'file-explorer')
-  local path = vim.fs.joinpath(cache, hash)
-  if vim.fn.executable(path) == 0 then
-    vim.fn.mkdir(cache, 'p')
-    local tmp = path .. '.' .. vim.fn.getpid()
-    local build = vim.system({ 'rustc', source, '-o', tmp }):wait()
-    if build.code ~= 0 then error(build.stderr) end
-    assert(vim.uv.fs_rename(tmp, path))
-  end
-  binary = path
-  return path
-end
+local rust = require('rust')
 
 local function setup_buffer(buf, start_dir)
   local devicons = require('nvim-web-devicons')
@@ -66,9 +48,9 @@ local function setup_buffer(buf, start_dir)
   local function show(path, focus_name)
     local win = vim.fn.bufwinid(buf)
     if win < 0 then return false end
-    local ok, result = pcall(function() return vim.system({ reader(), path }):wait() end)
-    if not ok or result.code ~= 0 then
-      vim.notify(('Cannot read %s: %s'):format(path, ok and result.stderr or result), vim.log.levels.ERROR)
+    local listing, err = rust.request_sync('list_dir', { path })
+    if not listing then
+      vim.notify(('Cannot read %s: %s'):format(path, err), vim.log.levels.ERROR)
       return false
     end
     if path == dir and not focus_name then
@@ -80,7 +62,7 @@ local function setup_buffer(buf, start_dir)
     vim.b[buf].explorer_dir = path
     entries = {}
     local lines, row = {}, 1
-    for kind, name in result.stdout:gmatch('([df])([^%z]+)%z') do
+    for kind, name in listing:gmatch('([df])([^%z]+)%z') do
       if show_hidden or name:sub(1, 1) ~= '.' then
         local directory = kind == 'd'
         entries[#entries + 1] = { path = vim.fs.joinpath(dir, name), name = name, directory = directory }
@@ -262,24 +244,50 @@ local function setup_buffer(buf, start_dir)
   local clipboard
   for key, action in pairs({ y = 'copy', x = 'move' }) do
     map(key, function()
-      local entry = selected()
-      if entry then clipboard = { action = action, entry = entry } end
-    end, action .. ' to clipboard')
+      finish_range()
+      local paths = target_paths()
+      if #paths == 0 then return end
+      clipboard = { action = action, paths = paths }
+      local label = #paths == 1 and vim.fs.basename(paths[1]) or (#paths .. ' files')
+      vim.notify((action == 'copy' and 'Copied ' or 'Cut ') .. label .. ' to clipboard')
+    end, action .. ' selected files to clipboard')
   end
   map('<C-r>', function() clipboard = nil end, 'Clear clipboard')
   map('p', function()
     if not clipboard then return end
     local item = clipboard
     local entry = selected()
-    local destination = vim.fs.joinpath(entry and entry.directory and entry.path or dir, item.entry.name)
-    if not vim.uv.fs_lstat(item.entry.path) then
-      vim.notify('Source no longer exists: ' .. item.entry.path, vim.log.levels.WARN)
-      return
+    local target_dir = entry and entry.directory and entry.path or dir
+
+    -- Validate every path up front so a conflict doesn't leave a half-finished paste.
+    local destinations = {}
+    for _, source_path in ipairs(item.paths) do
+      if not vim.uv.fs_lstat(source_path) then
+        vim.notify('Source no longer exists: ' .. source_path, vim.log.levels.WARN)
+        return
+      end
+      local destination = vim.fs.joinpath(target_dir, vim.fs.basename(source_path))
+      if destinations[destination] or vim.uv.fs_lstat(destination) then
+        vim.notify('Conflicting destination: ' .. destination, vim.log.levels.WARN)
+        return
+      end
+      destinations[destination] = true
     end
-    actions.transfer(item.action, item.entry.path, destination, function()
-      if item.action == 'move' and clipboard == item then clipboard = nil end
-      refresh()
-    end)
+
+    local remaining = {}
+    for i, path in ipairs(item.paths) do
+      local destination = vim.fs.joinpath(target_dir, vim.fs.basename(path))
+      if not actions.transfer(item.action, path, destination) then
+        remaining = vim.list_slice(item.paths, i)
+        break
+      end
+      marked[path] = nil
+    end
+    if item.action == 'move' and clipboard == item then
+      item.paths = remaining
+      if #remaining == 0 then clipboard = nil end
+    end
+    refresh()
   end, 'Paste')
   return show
 end
