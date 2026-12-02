@@ -18,3 +18,4 @@ vim.keymap.set('n', '<leader>h', function() panel.files(vim.fn.expand('~')) end,
 vim.keymap.set('n', '<leader>sf', function() require('ui.search').open('files') end, { desc = 'Search files' })
 vim.keymap.set('n', '<leader>sd', function() require('ui.search').open('dirs') end, { desc = 'Search directories' })
 vim.keymap.set('n', '<leader>sc', function() require('ui.search').open('content') end, { desc = 'Search file contents' })
+vim.keymap.set('n', '<leader>si', function() require('ui.search').open_in_file() end, { desc = 'Search in current file' })

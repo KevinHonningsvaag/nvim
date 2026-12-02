@@ -2,6 +2,7 @@
 -- Matching happens in the Rust helper (rust/src/search.rs); this module is the UI.
 --
 --   require('ui.search').open('files' | 'dirs' | 'content')
+--   require('ui.search').open_in_file()  -- content search in the current file only
 --
 -- In the prompt: <Tab>/<S-Tab> switch mode (the query is kept), <C-n>/<C-p> or
 -- arrows move, <CR> opens (<C-v> vsplit, <C-s> split, <C-t> tab), <C-a> includes
@@ -94,13 +95,19 @@ end
 
 local function decorate_prompt(s)
   local title = { { ' ', 'FloatBorder' } }
-  for _, mode in ipairs(MODES) do
-    title[#title + 1] = { ' ' .. LABELS[mode] .. ' ', mode == s.mode and 'KevinSearchModeActive' or 'KevinSearchMode' }
+  local hints
+  if s.only then
+    title[#title + 1] = { ' In ' .. vim.fn.strtrans(s.only) .. ' ', 'KevinSearchModeActive' }
+    hints = ' <C-r> regex  <Esc> close '
+  else
+    for _, mode in ipairs(MODES) do
+      title[#title + 1] = { ' ' .. LABELS[mode] .. ' ', mode == s.mode and 'KevinSearchModeActive' or 'KevinSearchMode' }
+    end
+    if s.show_all then title[#title + 1] = { ' all files ', 'KevinSearchFlag' } end
+    hints = ' <Tab> mode  <C-a> all files  ' .. (s.mode == 'content' and '<C-r> regex  ' or '') .. '<Esc> close '
   end
-  if s.show_all then title[#title + 1] = { ' all files ', 'KevinSearchFlag' } end
   if s.regex and s.mode == 'content' then title[#title + 1] = { ' regex ', 'KevinSearchFlag' } end
   title[#title + 1] = { ' ', 'FloatBorder' }
-  local hints = ' <Tab> mode  <C-a> all files  ' .. (s.mode == 'content' and '<C-r> regex  ' or '') .. '<Esc> close '
   api.nvim_win_set_config(s.prompt_win, {
     title = title, title_pos = 'left', footer = { { hints, 'KevinSearchLocation' } }, footer_pos = 'right',
   })
@@ -191,7 +198,8 @@ local function select(s, index)
 end
 
 -- Turn "part" or final payload fields into list items, from fields[first] on.
-local function parse_records(mode, fields, first)
+-- In single-file search the path is the same on every line, so only the line number is shown.
+local function parse_records(mode, fields, first, single_file)
   local devicons = require('nvim-web-devicons')
   local items = {}
   local step = mode == 'content' and 5 or 2
@@ -206,6 +214,9 @@ local function parse_records(mode, fields, first)
     if mode == 'content' then
       item.line, item.skip, item.text = tonumber(fields[i + 1]), tonumber(fields[i + 2]), fields[i + 3]
       local prefix = ('%s %s:%d: '):format(icon, shown, item.line)
+      if single_file then
+        prefix, item.offset = ('%5d: '):format(item.line), 0
+      end
       item.text_start = #prefix
       item.display = prefix .. item.text
     else
@@ -229,6 +240,8 @@ local function update_footer(s)
     count = ('%d / %d %s'):format(s.total, s.searched, s.items_mode == 'dirs' and 'directories' or 'files')
   elseif s.searching then
     count = ('%d matches, searching…'):format(#s.items)
+  elseif s.only then
+    count = ('%d%s matches'):format(#s.items, s.truncated and '+' or '')
   else
     count = ('%d%s matches in %d files'):format(#s.items, s.truncated and '+' or '', s.searched)
   end
@@ -265,7 +278,10 @@ local function finish(s)
   if s.error then
     s.message, s.message_hl = (s.error:gsub('\n', ' ')), 'ErrorMsg'
   elseif #s.items == 0 then
-    s.message = s.items_mode == 'content' and s.query == '' and 'Type to search file contents' or 'No matches'
+    s.message = 'No matches'
+    if s.items_mode == 'content' and s.query == '' then
+      s.message = s.only and ('Type to search in ' .. vim.fn.strtrans(s.only)) or 'Type to search file contents'
+    end
     s.message_hl = 'Comment'
   end
   if s.message then
@@ -290,6 +306,7 @@ local function update(s)
   local id
   id = rust.request('search', {
     mode, s.root, s.show_all and '1' or '0', tostring(s.generation), query, s.regex and '1' or '0', tostring(LIMIT),
+    s.only or '',
   }, function(err, payload)
     if current ~= s or s.request ~= id then return end
     s.request = nil
@@ -299,13 +316,13 @@ local function update(s)
     else
       local fields = vim.split(payload, '\0', { plain = true })
       s.total, s.truncated, s.searched = tonumber(fields[1]) or 0, fields[2] == '1', tonumber(fields[3]) or 0
-      append(s, parse_records(mode, fields, 4))
+      append(s, parse_records(mode, fields, 4, s.only ~= nil))
     end
     finish(s)
   end, function(payload)
     if current ~= s or s.request ~= id then return end
     begin()
-    append(s, parse_records(mode, vim.split(payload, '\0', { plain = true }), 1))
+    append(s, parse_records(mode, vim.split(payload, '\0', { plain = true }), 1, s.only ~= nil))
     update_footer(s)
   end)
   s.request = id
@@ -351,11 +368,14 @@ local function accept(command)
   end
 end
 
-function M.open(mode)
+-- `file` (absolute path) limits the search to that one file, in content mode.
+function M.open(mode, file)
   M.close()
   generation = generation + 1
+  if file then mode = 'content' end
   local s = {
-    mode = mode or 'files', root = vim.fn.getcwd(), show_all = false, regex = false, generation = generation,
+    mode = mode or 'files', root = file and vim.fs.dirname(file) or vim.fn.getcwd(),
+    only = file and vim.fs.basename(file), show_all = false, regex = false, generation = generation,
     origin = api.nvim_get_current_win(), items = {}, items_mode = mode or 'files', selected = 1, query = '',
     total = 0, searched = 0, timer = vim.uv.new_timer(),
   }
@@ -409,17 +429,20 @@ function M.open(mode)
   map('q', M.close, 'n')
   for _, key in ipairs({ '<C-n>', '<Down>', '<C-j>' }) do map(key, move(1)) end
   for _, key in ipairs({ '<C-p>', '<Up>', '<C-k>' }) do map(key, move(-1)) end
-  map('<Tab>', switch(1))
-  map('<S-Tab>', switch(-1))
   map('<C-d>', scroll('<C-d>'))
   map('<C-u>', scroll('<C-u>'))
-  map('<C-a>', function()
-    s.show_all = not s.show_all
-    generation = generation + 1
-    s.generation = generation
-    decorate_prompt(s)
-    update(s)
-  end)
+  -- Mode switching and "all files" make no sense when searching one file.
+  if not s.only then
+    map('<Tab>', switch(1))
+    map('<S-Tab>', switch(-1))
+    map('<C-a>', function()
+      s.show_all = not s.show_all
+      generation = generation + 1
+      s.generation = generation
+      decorate_prompt(s)
+      update(s)
+    end)
+  end
   map('<C-r>', function()
     s.regex = not s.regex
     decorate_prompt(s)
@@ -451,6 +474,20 @@ function M.open(mode)
 
   vim.cmd.startinsert()
   update(s)
+end
+
+-- Searches the file as it is on disk, so unsaved changes are not included.
+function M.open_in_file()
+  local buf = api.nvim_get_current_buf()
+  local file = api.nvim_buf_get_name(buf)
+  if vim.bo[buf].buftype ~= '' or file == '' or vim.fn.filereadable(file) == 0 then
+    vim.notify('Open a saved file to search in it', vim.log.levels.WARN)
+    return
+  end
+  if vim.bo[buf].modified then
+    vim.notify('Unsaved changes are not searched (save with <leader>w)', vim.log.levels.INFO)
+  end
+  M.open('content', vim.fs.normalize(vim.fn.fnamemodify(file, ':p')))
 end
 
 return M

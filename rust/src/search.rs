@@ -1,7 +1,8 @@
 // Search for the picker in lua/ui/search.lua.
 //
 // Request arguments: mode ("files" | "dirs" | "content"), root, show_all ("0" | "1"),
-// generation, query, regex ("0" | "1"), limit (best fuzzy matches to return).
+// generation, query, regex ("0" | "1"), limit (best fuzzy matches to return),
+// and optionally a path relative to root: content search in only that file.
 //
 // The directory walk is cached per (root, show_all, generation). Lua bumps the
 // generation each time the picker opens, so typing only re-matches in memory
@@ -137,6 +138,14 @@ pub fn run(request: &Request) -> io::Result<Vec<u8>> {
     let query = request.str_arg(4)?;
     let regex = request.str_arg(5)? == "1";
     let limit: usize = request.parse_arg(6)?;
+
+    if let Some(only) = request.arg(7).ok().filter(|path| !path.is_empty()) {
+        if mode != "content" {
+            return Err(invalid(format!("a single file can only be searched in content mode, not {mode}")));
+        }
+        let files = [Item::new(Path::new(OsStr::from_bytes(only)))];
+        return content(&files, root, query, regex, request);
+    }
 
     let index = request.shared.search.get(root, show_all, generation);
     if request.cancelled() {
