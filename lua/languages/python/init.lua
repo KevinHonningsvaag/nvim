@@ -1,4 +1,6 @@
 require('languages.python.treesitter').setup()
+-- Typesjekker: ty (standard) eller basedpyright, bytt med :PythonLsp
+require('languages.python.lsp').setup()
 
 -- Formater Python-filer før de skrives til disk. Ruff leser prosjektets pyproject.toml.
 vim.api.nvim_create_autocmd('BufWritePre', {
