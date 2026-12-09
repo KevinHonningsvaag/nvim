@@ -1,6 +1,8 @@
+-- Startside med logo og snarveier. Vises bare når KevinVim åpnes uten fil eller mappe.
 local M = {}
 
-function M.setup(tree)
+function M.setup()
+	local tree = vim.fn.readfile(vim.fs.joinpath(vim.fn.stdpath("config"), "assets/logo_2.txt"))
 	vim.api.nvim_create_autocmd("VimEnter", {
 		once = true,
 		callback = function()
@@ -40,6 +42,12 @@ function M.setup(tree)
 
 			local shortcuts = {
 				{ icon = "", label = "File explorer", key = "e", action = function() require('ui.left_panel').files() end },
+				{
+					icon = "\u{f015}",
+					label = "Home directory",
+					key = "h",
+					action = function() require('ui.left_panel').files(vim.fn.expand("~")) end,
+				},
 				{ icon = "\u{f002}", label = "Search", key = "s", action = function() require('ui.search').open('files') end },
 				{ icon = "", label = "New file", key = "n", action = "<cmd>enew<cr>" },
 				{

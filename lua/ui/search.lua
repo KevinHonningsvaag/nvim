@@ -120,7 +120,7 @@ local function editor_window(origin)
     if api.nvim_win_get_config(win).relative ~= '' then return false end
     local buf = api.nvim_win_get_buf(win)
     local filetype = vim.bo[buf].filetype
-    return vim.bo[buf].buftype == '' or filetype == 'kevinvim-dashboard' or filetype == 'snacks_dashboard'
+    return vim.bo[buf].buftype == '' or filetype == 'kevinvim-dashboard'
   end
   if usable(origin) then return origin end
   return vim.iter(api.nvim_tabpage_list_wins(tab)):find(usable)
@@ -200,7 +200,7 @@ end
 -- Turn "part" or final payload fields into list items, from fields[first] on.
 -- In single-file search the path is the same on every line, so only the line number is shown.
 local function parse_records(mode, fields, first, single_file)
-  local devicons = require('nvim-web-devicons')
+  local icons = require('ui.icons')
   local items = {}
   local step = mode == 'content' and 5 or 2
   for i = first, #fields - step, step do
@@ -208,7 +208,7 @@ local function parse_records(mode, fields, first, single_file)
     for a, b in fields[i + step - 1]:gmatch('(%d+)-(%d+)') do ranges[#ranges + 1] = { tonumber(a), tonumber(b) } end
     local path = fields[i]
     local icon, icon_hl = '', 'Directory'
-    if mode ~= 'dirs' then icon, icon_hl = devicons.get_icon(vim.fs.basename(path), nil, { default = true }) end
+    if mode ~= 'dirs' then icon, icon_hl = icons.get(vim.fs.basename(path)) end
     local shown = path:gsub('\n', ' ')
     local item = { path = path, ranges = ranges, icon_hl = icon_hl, offset = #icon + 1 }
     if mode == 'content' then

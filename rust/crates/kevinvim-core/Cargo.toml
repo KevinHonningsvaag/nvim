@@ -1,0 +1,13 @@
+[package]
+name = "kevinvim-core"
+description = "KevinVim logic shared by the Neovim sidecar and the TUI"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+ignore.workspace = true
+nucleo-matcher.workspace = true
+regex.workspace = true
+tree-sitter.workspace = true
+tree-sitter-loader.workspace = true

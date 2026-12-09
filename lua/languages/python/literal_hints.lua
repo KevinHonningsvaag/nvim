@@ -3,7 +3,7 @@ local method = 'textDocument/inlayHint'
 local query
 
 local function literal_query()
-  if not require('languages.python.treesitter').load_parser() then return nil end
+  if not vim.treesitter.language.add('python') then return nil end
   query = vim.treesitter.query.parse('python', [[
     (assignment !type left: (identifier) right: [
       (integer) @int (float) @float (true) @bool (false) @bool (string) @str

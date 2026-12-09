@@ -1,5 +1,6 @@
 // Long-running helper process for Neovim. Started once per session by
 // lua/rust/init.lua and kept alive, so requests don't pay process startup.
+// The logic lives in kevinvim-core; this crate only speaks the protocol.
 //
 // Protocol (both directions: an ASCII header line, then exactly <len> raw bytes):
 //   request:  "<id> <command> <len>\n" + arguments joined by NUL
@@ -11,11 +12,14 @@
 // then answers with the error "cancelled".
 // The server exits when stdin closes, i.e. when Neovim goes away.
 //
-// To add a command: write a function in its own module and add it to `dispatch`.
+// To add a command: put the logic in kevinvim-core, write the argument parsing
+// and encoding in a module here, and add it to `dispatch`.
 
 mod file_explorer;
 mod search;
+mod treesitter;
 
+use kevinvim_core::{cancelled, invalid, lock};
 use std::collections::HashMap;
 use std::ffi::OsStr;
 use std::io::{self, BufRead, Read, Write};
@@ -23,14 +27,15 @@ use std::os::unix::ffi::OsStrExt;
 use std::panic::{self, AssertUnwindSafe};
 use std::str::FromStr;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 use std::thread;
 
 fn dispatch(command: &str, request: &Request) -> io::Result<Vec<u8>> {
     match command {
         "ping" => Ok(b"pong".to_vec()),
-        "list_dir" => file_explorer::list_dir(request.os_arg(0)?),
+        "list_dir" => file_explorer::list_dir(request),
         "search" => search::run(request),
+        "treesitter_install" => treesitter::install(request),
         _ => Err(invalid(format!("unknown command: {command}"))),
     }
 }
@@ -39,7 +44,7 @@ fn dispatch(command: &str, request: &Request) -> io::Result<Vec<u8>> {
 pub struct Shared {
     out: Mutex<io::BufWriter<io::Stdout>>,
     running: Mutex<HashMap<u64, Arc<AtomicBool>>>,
-    pub search: search::Cache,
+    pub search: kevinvim_core::search::IndexCache,
 }
 
 pub struct Request<'a> {
@@ -50,7 +55,11 @@ pub struct Request<'a> {
 }
 
 impl<'a> Request<'a> {
-    /// Long-running commands should check this regularly and return `cancelled()`.
+    /// Set when Neovim cancels the request; pass it to long-running core functions.
+    pub fn cancel_flag(&self) -> &'a AtomicBool {
+        self.cancelled
+    }
+
     pub fn cancelled(&self) -> bool {
         self.cancelled.load(Ordering::Relaxed)
     }
@@ -80,19 +89,6 @@ impl<'a> Request<'a> {
     }
 }
 
-pub fn invalid(message: String) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidInput, message)
-}
-
-pub fn cancelled() -> io::Error {
-    io::Error::new(io::ErrorKind::Interrupted, "cancelled")
-}
-
-/// A panicking request must not make shared state unusable for the others.
-pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
 fn write_frame(shared: &Shared, id: u64, status: &str, payload: &[u8]) {
     let mut out = lock(&shared.out);
     // A failed write means Neovim is gone; the main loop exits on stdin EOF.
@@ -112,7 +108,7 @@ fn main() -> io::Result<()> {
     let shared = Arc::new(Shared {
         out: Mutex::new(io::BufWriter::new(io::stdout())),
         running: Mutex::default(),
-        search: search::Cache::default(),
+        search: Default::default(),
     });
     let mut input = io::stdin().lock();
     let mut header = String::new();

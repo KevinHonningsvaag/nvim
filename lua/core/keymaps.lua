@@ -1,4 +1,12 @@
 -- Tastatursnarveier
+-- Gruppenavn i tastehint-popupen (ui/keyhints.lua), vises når du trykker space.
+require('ui.keyhints').groups({
+  ['<leader>t'] = 'Terminal',
+  ['<leader>tu'] = 'uv',
+  ['<leader>b'] = 'Buffers',
+  ['<leader>g'] = 'Git',
+  ['<leader>s'] = 'Search',
+})
 vim.keymap.set('n', '<leader>w', '<cmd>write<cr>', { desc = 'Save file' })
 vim.keymap.set('n', '<leader>q', '<cmd>quit<cr>', { desc = 'Close window' })
 
@@ -19,3 +27,13 @@ vim.keymap.set('n', '<leader>sf', function() require('ui.search').open('files') 
 vim.keymap.set('n', '<leader>sd', function() require('ui.search').open('dirs') end, { desc = 'Search directories' })
 vim.keymap.set('n', '<leader>sc', function() require('ui.search').open('content') end, { desc = 'Search file contents' })
 vim.keymap.set('n', '<leader>si', function() require('ui.search').open_in_file() end, { desc = 'Search in current file' })
+
+-- Åpne filer (tablinja øverst)
+local buffers = require('ui.buffers')
+vim.keymap.set('n', 'H', function() buffers.cycle(-1) end, { desc = 'left buffer' })
+vim.keymap.set('n', 'L', function() buffers.cycle(1) end, { desc = 'right buffer' })
+vim.keymap.set('n', '[b', function() buffers.cycle(-1) end, { desc = 'Last buffer' })
+vim.keymap.set('n', ']b', function() buffers.cycle(1) end, { desc = 'Next buffer' })
+vim.keymap.set('n', '<leader>bb', '<cmd>buffer #<cr>', { desc = 'Last used buffer' })
+vim.keymap.set('n', '<leader>bj', buffers.pick, { desc = 'Chose buffer by letter' })
+vim.keymap.set('n', '<leader>bd', function() buffers.close() end, { desc = 'Close buffer' })

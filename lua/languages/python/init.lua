@@ -1,4 +1,4 @@
-require('languages.python.treesitter').setup()
+-- Tree-sitter (parser og fargelegging) settes opp i core/treesitter.lua.
 -- Typesjekker: ty (standard) eller basedpyright, bytt med :PythonLsp
 require('languages.python.lsp').setup()
 

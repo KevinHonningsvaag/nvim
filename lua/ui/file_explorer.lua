@@ -4,7 +4,7 @@ local icon_namespace = api.nvim_create_namespace('FileExplorerIcons')
 local rust = require('rust')
 
 local function setup_buffer(buf, start_dir)
-  local devicons = require('nvim-web-devicons')
+  local icons = require('ui.icons')
   local dir = start_dir
   local entries = {}
   local show_hidden = false
@@ -33,7 +33,7 @@ local function setup_buffer(buf, start_dir)
     for index, entry in ipairs(entries) do
       local icon, highlight = '', 'Directory'
       if not entry.directory then
-        icon, highlight = devicons.get_icon(entry.name, nil, { default = true, strict = true })
+        icon, highlight = icons.get(entry.name)
       end
       local prefix = { { icon .. ' ', highlight } }
       if marked[entry.path] then table.insert(prefix, 1, { '✓ ', 'DiagnosticOk' }) end

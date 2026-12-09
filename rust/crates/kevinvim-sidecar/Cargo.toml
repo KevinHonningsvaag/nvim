@@ -1,0 +1,9 @@
+[package]
+name = "kevinvim-sidecar"
+description = "Long-running stdio helper process for Neovim (started by lua/rust/init.lua)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+kevinvim-core.workspace = true
