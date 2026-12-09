@@ -16,6 +16,15 @@ local function valid(name)
   return vim.list_contains(M.checkers, name)
 end
 
+-- Programmet hver typesjekker kjører (se også :Tools).
+local binaries = { ty = 'ty', basedpyright = 'basedpyright-langserver' }
+
+local function installed(name)
+  if vim.fn.executable(binaries[name]) == 1 then return true end
+  vim.notify(('Python LSP %s is not installed: uv tool install %s'):format(name, name), vim.log.levels.WARN)
+  return false
+end
+
 local function saved()
   local file = io.open(state_file, 'r')
   if not file then return DEFAULT end
@@ -46,6 +55,7 @@ function M.use(name)
     vim.notify(('Unknown Python LSP %q (choose %s)'):format(name, table.concat(M.checkers, ' or ')), vim.log.levels.ERROR)
     return
   end
+  if not installed(name) then return end
   save(name)
   if name == current then
     vim.notify('Python LSP is already ' .. name)
@@ -105,7 +115,7 @@ end
 
 function M.setup()
   current = saved()
-  vim.lsp.enable(current)
+  if vim.fn.executable(binaries[current]) == 1 then vim.lsp.enable(current) end
   refresh_ty_after_changes()
   vim.api.nvim_create_user_command('PythonLsp', function(opts)
     if opts.args == '' then

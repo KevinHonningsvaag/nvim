@@ -1,6 +1,18 @@
 require('core.options')
+-- Meldinger og kommandolinje (ui2): tidlig, så meldinger fra oppstarten kommer med
+require('ui.messages').setup()
+-- Eget fargetema: colors/kevinvim.lua
+vim.cmd.colorscheme('kevinvim')
 require('core.keymaps')
+require('ui.keyhints').setup()
 require('plugins')
+require('core.lsp').setup()
+require('core.treesitter').setup()
+require('core.autopairs').setup()
+require('core.completion').setup()
+require('ui.statusline').setup()
+require('ui.tabline').setup()
+require('ui.dashboard').setup()
 require('ui.file_explorer').setup()
 require('github')
 require('languages.python')

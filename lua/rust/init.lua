@@ -1,4 +1,6 @@
--- Bridge to the long-running Rust helper (Cargo project in rust/, entry rust/src/main.rs).
+-- Bridge to the long-running Rust helper: the kevinvim-sidecar crate in the Cargo
+-- workspace in rust/ (protocol in rust/crates/kevinvim-sidecar/src/main.rs, logic
+-- in rust/crates/kevinvim-core).
 --
 --   local id = require('rust').request(command, args, callback, on_part)
 --       async; callback(err, payload) on the main loop. on_part(payload) (optional)
@@ -23,10 +25,19 @@ local function read(path)
   return content
 end
 
+-- Every file that affects the build: manifests, the lockfile and Rust sources in
+-- all crates. Build output (target/) and hidden directories are skipped.
 local function sources()
-  local files = { 'Cargo.toml', 'Cargo.lock' }
-  for name, kind in vim.fs.dir(vim.fs.joinpath(root, 'src'), { depth = math.huge }) do
-    if kind == 'file' and name:match('%.rs$') then files[#files + 1] = 'src/' .. name end
+  local files = {}
+  local function skip(dir)
+    local name = vim.fs.basename(dir)
+    return name ~= 'target' and name:sub(1, 1) ~= '.'
+  end
+  for name, kind in vim.fs.dir(root, { depth = math.huge, skip = skip }) do
+    local base = vim.fs.basename(name)
+    if kind == 'file' and (name:match('%.rs$') or base == 'Cargo.toml' or base == 'Cargo.lock') then
+      files[#files + 1] = name
+    end
   end
   table.sort(files)
   return files
@@ -48,12 +59,12 @@ local function build()
     vim.fn.mkdir(cache, 'p')
     local target = vim.fs.joinpath(cache, 'target')
     local result = vim.system({
-      'cargo', 'build', '--release', '--quiet',
+      'cargo', 'build', '--release', '--quiet', '--package', 'kevinvim-sidecar',
       '--manifest-path', vim.fs.joinpath(root, 'Cargo.toml'), '--target-dir', target,
     }, { text = true }):wait()
     if result.code ~= 0 then error('Building Rust helper failed:\n' .. result.stderr, 0) end
     local tmp = path .. '.' .. vim.fn.getpid()
-    assert(uv.fs_copyfile(vim.fs.joinpath(target, 'release', 'kevinvim-rust'), tmp))
+    assert(uv.fs_copyfile(vim.fs.joinpath(target, 'release', 'kevinvim-sidecar'), tmp))
     assert(uv.fs_rename(tmp, path))
     -- Remove binaries from older source versions. Running processes keep working.
     for name in vim.fs.dir(cache) do

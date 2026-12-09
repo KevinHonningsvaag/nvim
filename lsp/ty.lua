@@ -1,4 +1,7 @@
 -- ty: Astrals typesjekker og språkserver for Python (standardvalget).
--- Grunnoppsettet (cmd, filtyper, rotmarkører) kommer fra nvim-lspconfig; ty-spesifikke
--- innstillinger legges her. Bytt mellom ty og basedpyright med :PythonLsp.
-return {}
+-- Bytt mellom ty og basedpyright med :PythonLsp. Installer: uv tool install ty
+return {
+  cmd = { 'ty', 'server' },
+  filetypes = { 'python' },
+  root_markers = { 'ty.toml', 'pyproject.toml', 'setup.py', 'setup.cfg', 'requirements.txt', '.git' },
+}

@@ -1,13 +1,29 @@
-[package]
-name = "kevinvim-rust"
+# KevinVim i Rust.
+#
+#   crates/kevinvim-core     logikk uten kjennskap til editoren (søk, filsystem, ...)
+#   crates/kevinvim-sidecar  stdio-serveren Neovim starter (lua/rust/init.lua)
+#   crates/kevinvim-tui      (fase 2) egen TUI over `nvim --embed`, bruker samme core
+#
+# Ny funksjonalitet: logikken i core med typede resultater, så både sidecaren
+# og TUI-en kan bruke den. Sidecaren gjør bare om til og fra protokollen.
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2021"
 publish = false
 
-[dependencies]
+[workspace.dependencies]
+kevinvim-core = { path = "crates/kevinvim-core" }
 ignore = "0.4"
 nucleo-matcher = "0.3"
 regex = "1"
+tree-sitter = "0.27"
+# Bygger parsere som delte biblioteker. Standard-features (highlight, tags) trengs
+# ikke, men 0.27.2 kompilerer ikke uten dem.
+tree-sitter-loader = "0.27"
 
 [profile.release]
 opt-level = 3
